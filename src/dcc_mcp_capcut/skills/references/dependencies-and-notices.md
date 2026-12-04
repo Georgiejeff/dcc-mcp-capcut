@@ -51,7 +51,7 @@ That would remove the guard rather than satisfy it.
 The `core-floor` CI job pins one version at a time and reports `USABLE`,
 `NOT USABLE`, `NOT RESOLVABLE`, or `NOT INSTALLABLE` in its job summary. The
 declared floor (`0.22.2`) is blocking; the `0.19.13` entry is report-only and
-documents the phantom floor it replaced. Do not close a gap by relaxing that
+documents the retired floor it replaced. Do not close a gap by relaxing that
 job or by deleting a lane.
 
 Skill `compatibility` declares `dcc-mcp-core 0.22.2+`, the combination the
