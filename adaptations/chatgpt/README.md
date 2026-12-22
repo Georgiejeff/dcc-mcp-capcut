@@ -25,7 +25,12 @@ The upstream adapter uses a local authenticated bridge and a panel running insid
 6. Verification: only mark complete after a host/export receipt confirms the output path, existence, size, duration, and streams where available.
 
 ## Modules
-See [MASTER_SKILL.md](MASTER_SKILL.md) and [MODULE_MAP.md](MODULE_MAP.md).
+See [MASTER_SKILL.md](MASTER_SKILL.md) and [MODULE_MAP.md](MODULE_MAP.md). The 14 focused guides are in [modules/](modules/), covering setup, projects, media, timeline, assembly, batch, text, audio, effects, AI helpers, export, ASR, interchange, and diagnostics.
+
+## Production templates
+- [Canonical edit-plan example](templates/edit-plan.example.json) follows `dcc-mcp-capcut/edit-plan/v1`; frame values are integers at the declared fps.
+- [Asset manifest example](templates/asset-manifest.example.json) is a ChatGPT handoff format, not an upstream runtime schema.
+- [Preflight checklist](templates/preflight-checklist.md) lists the checks required before handoff or execution.
 
 ## Safety and integrity
 - Keep the upstream source intact; develop this adaptation on its own branch.
