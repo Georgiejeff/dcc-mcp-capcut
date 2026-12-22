@@ -1,37 +1,48 @@
 # YSL CapCut Web Bridge
 
-A Chrome Manifest V3 extension prototype for a future ChatGPT-to-CapCut-Web workflow.
+Chrome Manifest V3 prototype for a future ChatGPT-to-CapCut-Web workflow.
 
-## Current milestone: browser inspection
+## Current milestone: inspect + approved UI actions (v0.2.0)
 
 The extension can:
-- Detect whether the active tab is on CapCut Web.
-- Relay a read-only inspection request into the CapCut page.
-- Report visible buttons and editable fields for compatibility analysis.
+- Detect and inspect an active CapCut Web tab.
+- Report visible buttons and editable fields.
+- Preview an action expressed as JSON.
+- After a separate user approval click, click one uniquely matching visible button by exact label, or fill one uniquely matching visible field by exact placeholder/accessible label.
 
-It does **not** yet edit timelines, import media, add captions, render projects, or communicate with ChatGPT. Those features require verified CapCut Web UI workflows and a separately hosted, authenticated command service. This extension deliberately does not guess undocumented CapCut selectors or silently modify projects.
+Example click:
+```json
+{ "type": "click", "label": "Add text" }
+```
+
+Example fill:
+```json
+{ "type": "fill", "label": "Search", "value": "my footage" }
+```
+
+The extension intentionally blocks button labels associated with destructive, publishing, sharing, payment, export, or submission actions. It does not edit timelines, import media, add captions, render projects, or communicate with ChatGPT yet. CapCut Web's interface can change; exact labels may not match, and actions may fail safely if the target is missing or ambiguous.
 
 ## Install for development
 
-1. Use desktop Google Chrome. Standard Chrome extensions are not supported by the regular Android Chrome app.
+1. Use desktop Google Chrome. Standard Chrome on Android does not support this extension installation workflow.
 2. Open `chrome://extensions`.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked**.
-5. Select this folder: `integrations/capcut-web/chrome-extension`.
-6. Open CapCut Web in another tab and click the extension icon.
-7. Select **Inspect CapCut tab**.
+5. Select `integrations/capcut-web/chrome-extension`.
+6. Open CapCut Web, click the extension icon, then **Inspect CapCut tab**.
+7. Review the visible controls. Enter a JSON action, select **Preview action**, inspect the preview, then select **Approve & apply action** only if correct.
 
-## Security
+## Security and current limitations
 
-- No remote server or credentials are configured.
-- The prototype only inspects visible page controls.
-- It does not read project media, account data, or private content.
-- Before adding remote ChatGPT connectivity, implement authenticated requests, explicit user approval for edits, command validation, and an allowlist of supported operations.
+- No remote server, account credentials, or ChatGPT connection is configured.
+- No project media or account data is intentionally collected.
+- All actions are initiated locally from the extension popup and require a separate approval click.
+- The extension uses visible DOM controls and exact labels; it does not call undocumented CapCut APIs.
+- Before remote ChatGPT connectivity, implement an authenticated command relay, strict command validation, explicit per-action approval, and a tested allowlist.
 
-## Planned milestones
+## Next milestones
 
-1. Validate the extension against the current CapCut Web editor.
-2. Map stable, user-visible editing operations and test them individually.
-3. Add an authenticated local/remote command relay.
-4. Connect a supported ChatGPT MCP endpoint where the user's ChatGPT plan and client support custom MCP apps.
-5. Add safe edit operations with preview and confirmation before applying changes.
+1. Test the extension against the current CapCut Web editor and document the observed UI labels.
+2. Add specific editing workflows only after validating them on a test project.
+3. Add a secure command relay for ChatGPT where supported by the user's ChatGPT client and plan.
+4. Add preview/confirmation for every project-changing operation.
