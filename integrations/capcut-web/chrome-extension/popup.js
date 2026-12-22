@@ -1,50 +1,8 @@
-const status = document.getElementById("status");
-const output = document.getElementById("output");
-const inspectButton = document.getElementById("inspect");
-const command = document.getElementById("command");
-const previewButton = document.getElementById("preview");
-const previewOutput = document.getElementById("previewOutput");
-const applyButton = document.getElementById("apply");
-let approvedAction = null;
-
-async function sendToCapCut(type, action) {
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab?.id || !/^https:\/\/(www\.)?capcut\.com\//.test(tab.url || "")) throw new Error("Open CapCut Web in the active tab first.");
-  return chrome.tabs.sendMessage(tab.id, { type, action });
-}
-
-inspectButton.addEventListener("click", async () => {
-  inspectButton.disabled = true; status.textContent = "Inspecting active tab…";
-  try {
-    const result = await sendToCapCut("YSL_INSPECT_PAGE");
-    if (!result?.ok) throw new Error(result?.error || "Inspection failed.");
-    status.textContent = "CapCut tab connected"; output.textContent = JSON.stringify(result, null, 2);
-  } catch (error) { status.textContent = "Connection not established"; output.textContent = error.message; }
-  finally { inspectButton.disabled = false; }
-});
-
-previewButton.addEventListener("click", () => {
-  applyButton.disabled = true; approvedAction = null;
-  try {
-    const action = JSON.parse(command.value);
-    if (!action || !["click", "fill"].includes(action.type) || typeof action.label !== "string" || !action.label.trim())
-      throw new Error('Use { "type": "click"|"fill", "label": "exact visible label", "value": "..." }');
-    if (action.type === "fill" && typeof action.value !== "string") throw new Error("A fill action needs a string value.");
-    if (action.type === "click" && /delete|remove|publish|export|download|share|invite|payment|purchase|subscribe|upgrade|logout|log out|discard|overwrite|replace|confirm|submit|send/i.test(action.label))
-      throw new Error("That potentially consequential action is blocked.");
-    approvedAction = action;
-    previewOutput.textContent = JSON.stringify({ willPerform: action.type, exactLabel: action.label, ...(action.type === "fill" ? { value: action.value } : {}), requiresYourApproval: true }, null, 2);
-    applyButton.disabled = false; status.textContent = "Action ready for your approval";
-  } catch (error) { previewOutput.textContent = error.message; status.textContent = "Invalid action"; }
-});
-
-applyButton.addEventListener("click", async () => {
-  if (!approvedAction) return;
-  applyButton.disabled = true; status.textContent = "Applying approved action…";
-  try {
-    const result = await sendToCapCut("YSL_RUN_ACTION", approvedAction);
-    output.textContent = JSON.stringify(result, null, 2);
-    status.textContent = result?.ok ? "Action executed" : "Action not executed";
-  } catch (error) { status.textContent = "Action failed"; output.textContent = error.message; }
-  finally { approvedAction = null; }
-});
+const status=document.getElementById("status"),output=document.getElementById("output"),inspectButton=document.getElementById("inspect"),command=document.getElementById("command"),previewButton=document.getElementById("preview"),previewOutput=document.getElementById("previewOutput"),applyButton=document.getElementById("apply");
+let approvedAction=null;
+const blocked=/delete|remove|publish|export|download|share|invite|payment|purchase|subscribe|upgrade|logout|log out|discard|overwrite|replace|confirm|submit|send|buy|billing/i;
+async function send(type,action){const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab?.id||!/^https:\/\/(www\.)?capcut\.com\//.test(tab.url||""))throw Error("Open CapCut Web in the active tab first.");return chrome.tabs.sendMessage(tab.id,{type,action});}
+function validate(a){const steps=Array.isArray(a?.steps)?a.steps:[a];if(!steps.length||steps.length>8)throw Error("Use 1–8 steps per workflow.");for(const s of steps){if(!s||!["click","fill","select","scroll"].includes(s.type)||typeof s.label!=="string"||!s.label.trim())throw Error("Each step needs type click/fill/select/scroll and an exact label.");if(s.type==="fill"&&typeof s.value!=="string")throw Error("fill needs a string value.");if(s.type==="select"&&typeof s.value!=="string")throw Error("select needs the exact option text in value.");if(s.type==="click"&&blocked.test(s.label))throw Error("Potentially consequential controls are blocked.");}return steps;}
+inspectButton.addEventListener("click",async()=>{inspectButton.disabled=true;status.textContent="Inspecting CapCut…";try{const r=await send("YSL_INSPECT_PAGE");if(!r?.ok)throw Error(r?.error||"Inspection failed.");status.textContent="CapCut page inspected";output.textContent=JSON.stringify(r,null,2);}catch(e){status.textContent="Not connected";output.textContent=e.message;}finally{inspectButton.disabled=false;}});
+previewButton.addEventListener("click",()=>{applyButton.disabled=true;approvedAction=null;try{const a=JSON.parse(command.value),steps=validate(a);approvedAction=a;previewOutput.textContent=JSON.stringify({steps,stepCount:steps.length,requiresSeparateApproval:true,warning:"Actions run in order and stop at the first failure."},null,2);applyButton.disabled=false;status.textContent="Workflow ready for approval";}catch(e){previewOutput.textContent=e.message;status.textContent="Invalid workflow";}});
+applyButton.addEventListener("click",async()=>{if(!approvedAction)return;applyButton.disabled=true;status.textContent="Running approved workflow…";try{const r=await send("YSL_RUN_ACTION",approvedAction);output.textContent=JSON.stringify(r,null,2);status.textContent=r?.ok?"Workflow completed":"Workflow stopped; see results";}catch(e){status.textContent="Workflow failed";output.textContent=e.message;}finally{approvedAction=null;}});
