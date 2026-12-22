@@ -1,20 +1,16 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>YSL CapCut Bridge</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <main>
-    <header><div class="mark">YSL</div><div><h1>CapCut Bridge</h1><p>WEB EDITION · 0.1.0</p></div></header>
-    <div class="status"><span class="dot"></span><span id="status">Bridge ready</span></div>
-    <p class="intro">Connect to an open CapCut Web tab and inspect the editor interface.</p>
-    <button id="inspect">Inspect CapCut tab</button>
-    <pre id="output">Waiting for a CapCut Web tab…</pre>
-    <footer>Read-only prototype · No edits or exports are performed.</footer>
-  </main>
-  <script src="popup.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YSL CapCut Bridge</title><link rel="stylesheet" href="popup.css"></head>
+<body><main>
+<header><div class="mark">YSL</div><div><h1>CapCut Bridge</h1><p>WEB EDITION · 0.2.0</p></div></header>
+<div class="status"><span class="dot"></span><span id="status">Bridge ready</span></div>
+<p class="intro">Inspect CapCut Web, then run a small, explicitly approved UI action.</p>
+<button id="inspect">Inspect CapCut tab</button>
+<section><label for="command">Action JSON</label>
+<textarea id="command" spellcheck="false">{ "type": "click", "label": "Add text" }</textarea>
+<p class="hint">Supported: click an exact visible button label, or fill a field using its exact visible placeholder/accessible label.</p>
+<button id="preview" class="secondary">Preview action</button>
+<pre id="previewOutput">No action preview yet.</pre>
+<button id="apply" disabled>Approve &amp; apply action</button></section>
+<pre id="output">Waiting for a CapCut Web tab…</pre>
+<footer>Prototype · Exact-label actions only · Sensitive actions blocked</footer>
+</main><script src="popup.js"></script></body></html>
