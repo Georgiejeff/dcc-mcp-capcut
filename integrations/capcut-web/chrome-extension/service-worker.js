@@ -1,6 +1,6 @@
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "YSL_BRIDGE_PING") {
-    sendResponse({ ok: true, bridge: "YSL CapCut Web Bridge", version: "0.1.0" });
+    sendResponse({ ok: true, bridge: "YSL CapCut Web Bridge", version: "0.3.0" });
     return;
   }
 
