@@ -1,48 +1,52 @@
 # YSL CapCut Web Bridge
 
-Chrome Manifest V3 prototype for a future ChatGPT-to-CapCut-Web workflow.
+A local Chrome extension prototype that operates visible CapCut Web controls. It does not use CapCut private APIs.
 
-## Current milestone: inspect + approved UI actions (v0.2.0)
+## v0.3.0 — approved multi-step UI workflows
 
-The extension can:
-- Detect and inspect an active CapCut Web tab.
-- Report visible buttons and editable fields.
-- Preview an action expressed as JSON.
-- After a separate user approval click, click one uniquely matching visible button by exact label, or fill one uniquely matching visible field by exact placeholder/accessible label.
+Capabilities:
+- Inspect visible buttons, inputs, textareas, selects, and their labels/options.
+- Preview a JSON workflow before execution.
+- Run up to 8 approved steps in order; stop immediately when a step fails.
+- Supported operations: exact-label button click, exact-label text fill, exact-label dropdown selection, and scroll a visible labelled control into view.
+- Ambiguous or missing targets fail safely.
+- Blocks click actions whose labels suggest deletion, publishing, export/download, sharing, payment, submission, replacement, or other consequential actions.
 
-Example click:
+Example:
 ```json
-{ "type": "click", "label": "Add text" }
+{
+  "steps": [
+    { "type": "click", "label": "Add text" },
+    { "type": "fill", "label": "Enter text", "value": "YSL ENT" }
+  ]
+}
 ```
 
-Example fill:
+Dropdown example:
 ```json
-{ "type": "fill", "label": "Search", "value": "my footage" }
+{ "type": "select", "label": "Font", "value": "Arial" }
 ```
 
-The extension intentionally blocks button labels associated with destructive, publishing, sharing, payment, export, or submission actions. It does not edit timelines, import media, add captions, render projects, or communicate with ChatGPT yet. CapCut Web's interface can change; exact labels may not match, and actions may fail safely if the target is missing or ambiguous.
+## Install and run
 
-## Install for development
-
-1. Use desktop Google Chrome. Standard Chrome on Android does not support this extension installation workflow.
+1. Use desktop Google Chrome.
 2. Open `chrome://extensions`.
-3. Enable **Developer mode**.
-4. Choose **Load unpacked**.
-5. Select `integrations/capcut-web/chrome-extension`.
-6. Open CapCut Web, click the extension icon, then **Inspect CapCut tab**.
-7. Review the visible controls. Enter a JSON action, select **Preview action**, inspect the preview, then select **Approve & apply action** only if correct.
+3. Enable Developer mode.
+4. Choose **Load unpacked** and select this folder.
+5. Open CapCut Web and click the extension icon.
+6. Choose **Inspect CapCut tab** and copy exact visible labels from the results.
+7. Prepare a workflow, preview it, then approve it.
 
-## Security and current limitations
+## Important boundaries
 
-- No remote server, account credentials, or ChatGPT connection is configured.
-- No project media or account data is intentionally collected.
-- All actions are initiated locally from the extension popup and require a separate approval click.
-- The extension uses visible DOM controls and exact labels; it does not call undocumented CapCut APIs.
-- Before remote ChatGPT connectivity, implement an authenticated command relay, strict command validation, explicit per-action approval, and a tested allowlist.
+- This is a working local browser-control prototype, not a completed ChatGPT connector.
+- Standard Chrome on Android cannot load unpacked desktop extensions.
+- It cannot directly import local files (browser file-picker security), export/download, publish, share, pay, or access private CapCut APIs.
+- It does not yet provide reliable timeline track editing, clip trimming, transitions, auto-captions, rendering, or media upload. Those need CapCut-specific UI discovery and live tests against the current editor.
+- No remote server, credentials, project media, or account data are sent anywhere.
+- CapCut may change its DOM and labels; unsupported or ambiguous actions stop safely.
+- Every workflow is initiated by the user in the extension popup and requires a separate approval click.
 
-## Next milestones
+## Next engineering stage
 
-1. Test the extension against the current CapCut Web editor and document the observed UI labels.
-2. Add specific editing workflows only after validating them on a test project.
-3. Add a secure command relay for ChatGPT where supported by the user's ChatGPT client and plan.
-4. Add preview/confirmation for every project-changing operation.
+Live-test against a disposable CapCut project, map verified controls, then implement purpose-built timeline, captions, and media workflows. ChatGPT command relay requires a separate authenticated local/hosted connector; this extension alone cannot make ChatGPT directly control the browser.
