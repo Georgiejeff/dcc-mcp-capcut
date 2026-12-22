@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "YSL CapCut Web Bridge",
-  "version": "0.1.0",
-  "description": "A local browser bridge for inspecting and assisting with CapCut Web editing workflows.",
+  "version": "0.3.0",
+  "description": "Local browser bridge for inspecting CapCut Web and running approved multi-step editing UI workflows.",
   "permissions": [
     "activeTab",
     "scripting",
